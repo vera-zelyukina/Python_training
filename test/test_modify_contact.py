@@ -1,7 +1,6 @@
 from model.contact import Contact
 
-def test_modified_contact(app):
-    app.session.login(username="admin", password="secret")
+def test_modify_contact(app):
     app.contact.modified_first_contact(Contact(
         firstname="ewrewr1",
         middlename="dfcfvgxdzgv1",
@@ -24,4 +23,3 @@ def test_modified_contact(app):
         amonth="August",
         ayear="1921"
     ))
-    app.session.logout()

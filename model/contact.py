@@ -1,11 +1,10 @@
 class Contact:
     def __init__(
             self,
-            firstname, middlename, lastname, nickname,
-            title, company, address, home,
-            mobile, work, email, email2,
-            email3, homepage, bday, bmonth,
-            byear, aday, amonth, ayear
+            firstname=None, middlename=None, lastname=None, nickname=None,
+            title=None, company=None, address=None, home=None, mobile=None,
+            work=None, email=None, email2=None, email3=None, homepage=None,
+            bday=None, bmonth=None, byear=None, aday=None, amonth=None, ayear=None,
     ):
         self.firstname = firstname
         self.middlename = middlename
