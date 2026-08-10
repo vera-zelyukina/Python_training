@@ -23,6 +23,7 @@ class ContactHelper:
         # submit group creation
         wd.find_element_by_xpath("/html/body/div/div[4]/form/input[19]").click()
         self.return_to_home_page()
+        self.contact_cache = None
 
     def delete_first_contact(self):
         wd = self.app.wd
@@ -31,6 +32,7 @@ class ContactHelper:
         # submit deletion
         wd.find_element_by_name("delete").click()
         self.return_to_home_page()
+        self.contact_cache = None
 
     def modified_first_contact(self, contact):
         wd = self.app.wd
@@ -42,6 +44,7 @@ class ContactHelper:
         # submit edit creation
         wd.find_element_by_name("update").click()
         self.return_to_home_page()
+        self.contact_cache = None
 
     def fill_form(self, contact):
         wd = self.app.wd
@@ -115,17 +118,19 @@ class ContactHelper:
         self.app.open_home_page()
         return len(wd.find_elements_by_name("selected[]"))
 
+    contact_cache = None
     def get_contact_list(self):
-        wd = self.app.wd
-        contacts = []
-        self.app.open_home_page()
-        for element in wd.find_elements_by_css_selector('table tbody tr[name="entry"]'):
-            tds = element.find_elements_by_tag_name("td")
-            id = tds[0].find_element_by_name("selected[]").get_attribute("value")
-            lastname = tds[1].text
-            firstname = tds[2].text
-            contacts.append(Contact(firstname=firstname, lastname=lastname, id=id))
-        return contacts
+        if self.contact_cache is None:
+            wd = self.app.wd
+            self.contact_cache = []
+            self.app.open_home_page()
+            for element in wd.find_elements_by_css_selector('table tbody tr[name="entry"]'):
+                tds = element.find_elements_by_tag_name("td")
+                id = tds[0].find_element_by_name("selected[]").get_attribute("value")
+                lastname = tds[1].text
+                firstname = tds[2].text
+                self.contact_cache.append(Contact(firstname=firstname, lastname=lastname, id=id))
+        return self.contact_cache
 
 
 
