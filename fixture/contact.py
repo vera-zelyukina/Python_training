@@ -141,13 +141,10 @@ class ContactHelper:
                 lastname = cells[1].text
                 firstname = cells[2].text
                 address = cells[3].text
-                all_emails = "".join(
-                    [
-                        link.text.strip()
-                        for link in cells[4].find_elements_by_tag_name("a")
-                        if link.text.strip()
-                    ]
-                )
+                all_emails = [
+                    link.text.strip()
+                    for link in cells[4].find_elements_by_tag_name("a")
+                ]
                 self.contact_cache.append(Contact(
                     firstname=firstname,
                     lastname=lastname,
