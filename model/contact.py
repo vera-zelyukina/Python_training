@@ -5,10 +5,14 @@ class Contact:
     def __init__(
             self,
             firstname=None, middlename=None, lastname=None, nickname=None,
-            title=None, company=None, address=None, home=None, mobile=None,
-            work=None, email=None, email2=None, email3=None, homepage=None,
-            bday=None, bmonth=None, byear=None, aday=None, amonth=None,
-            ayear=None, id = None
+            title=None, company=None, address=None,
+            all_phones_from_home_page = None, all_phones_from_view_page = None,
+            all_emails_from_home_page = None,
+            homephone=None, mobilephone=None, workphone=None,
+            email=None, email2=None, email3=None,
+            homepage=None,
+            bday=None, bmonth=None, byear=None,
+            aday=None, amonth=None, ayear=None, id = None
     ):
         self.firstname = firstname or ""
         self.middlename = middlename or ""
@@ -17,9 +21,9 @@ class Contact:
         self.title = title or ""
         self.company = company or ""
         self.address = address or ""
-        self.home = home or ""
-        self.mobile = mobile or ""
-        self.work = work or ""
+        self.homephone = homephone or ""
+        self.mobilephone = mobilephone or ""
+        self.workphone = workphone or ""
         self.email = email or ""
         self.email2 = email2 or ""
         self.email3 = email3 or ""
@@ -31,9 +35,12 @@ class Contact:
         self.amonth = amonth or "-"
         self.ayear = ayear or ""
         self.id = id
+        self.all_phones_from_home_page = all_phones_from_home_page
+        self.all_phones_from_view_page = all_phones_from_view_page
+        self.all_emails_from_home_page = all_emails_from_home_page
 
     def __repr__(self):
-        return '<%s:%s:%s>' % (self.id, self.firstname, self.lastname)
+        return f"<{self.id}:{self.firstname}:{self.lastname}>"
 
     def __eq__(self, other):
         return ((self.id is None or other.id is None or self.id == other.id) and

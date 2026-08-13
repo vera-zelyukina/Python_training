@@ -1,5 +1,6 @@
 from selenium.webdriver.support.ui import Select
 from model.contact import Contact
+import re
 
 
 class ContactHelper:
@@ -41,8 +42,7 @@ class ContactHelper:
         wd = self.app.wd
         self.app.open_home_page()
         self.select_contact_by_index(index)
-        # open modification form
-        wd.find_element_by_xpath(f"/html/body/div/div[4]/form[2]/table/tbody/tr[{index+1}]/td[8]/a/img").click()
+        self.open_contact_to_edit_by_index(index)
         self.fill_form(contact)
         # submit edit creation
         wd.find_element_by_name("update").click()
@@ -77,13 +77,13 @@ class ContactHelper:
         wd.find_element_by_name("address").send_keys(contact.address)
         wd.find_element_by_name("home").click()
         wd.find_element_by_name("home").clear()
-        wd.find_element_by_name("home").send_keys(contact.home)
+        wd.find_element_by_name("home").send_keys(contact.homephone)
         wd.find_element_by_name("mobile").click()
         wd.find_element_by_name("mobile").clear()
-        wd.find_element_by_name("mobile").send_keys(contact.mobile)
+        wd.find_element_by_name("mobile").send_keys(contact.mobilephone)
         wd.find_element_by_name("work").click()
         wd.find_element_by_name("work").clear()
-        wd.find_element_by_name("work").send_keys(contact.work)
+        wd.find_element_by_name("work").send_keys(contact.workphone)
         wd.find_element_by_name("email").click()
         wd.find_element_by_name("email").clear()
         wd.find_element_by_name("email").send_keys(contact.email)
@@ -134,13 +134,95 @@ class ContactHelper:
             wd = self.app.wd
             self.contact_cache = []
             self.app.open_home_page()
-            for element in wd.find_elements_by_css_selector('table tbody tr[name="entry"]'):
-                tds = element.find_elements_by_tag_name("td")
-                id = tds[0].find_element_by_name("selected[]").get_attribute("value")
-                lastname = tds[1].text
-                firstname = tds[2].text
-                self.contact_cache.append(Contact(firstname=firstname, lastname=lastname, id=id))
+            for row in wd.find_elements_by_name("entry"):
+                cells = row.find_elements_by_tag_name("td")
+                id = cells[0].find_element_by_name("selected[]").get_attribute("value")
+                all_phones = cells[5].text
+                lastname = cells[1].text
+                firstname = cells[2].text
+                address = cells[3].text
+                all_emails = "".join(
+                    [
+                        link.text.strip()
+                        for link in cells[4].find_elements_by_tag_name("a")
+                        if link.text.strip()
+                    ]
+                )
+                self.contact_cache.append(Contact(
+                    firstname=firstname,
+                    lastname=lastname,
+                    address=address,
+                    id=id,
+                    all_phones_from_home_page = all_phones,
+                    all_emails_from_home_page = all_emails
+                ))
         return self.contact_cache
+
+    def open_contact_to_edit_by_index(self, index):
+        wd = self.app.wd
+        self.app.open_home_page()
+        row = wd.find_elements_by_name("entry")[index]
+        cell = row.find_elements_by_tag_name("td")[7]
+        cell.find_element_by_tag_name("a").click()
+
+    def open_contact_view_by_index(self, index):
+        wd = self.app.wd
+        self.app.open_home_page()
+        row = wd.find_elements_by_name("entry")[index]
+        cell = row.find_elements_by_tag_name("td")[6]
+        cell.find_element_by_tag_name("a").click()
+
+    def get_contact_info_from_edit_page(self, index):
+        wd = self.app.wd
+        self.open_contact_to_edit_by_index(index)
+        firstname = wd.find_element_by_name("firstname").get_attribute("value")
+        lastname = wd.find_element_by_name("lastname").get_attribute("value")
+        address = wd.find_element_by_name("address").get_attribute("value")
+        id = wd.find_element_by_name("id").get_attribute("value")
+        homephone = wd.find_element_by_name("home").get_attribute("value")
+        mobilephone = wd.find_element_by_name("mobile").get_attribute("value")
+        workphone = wd.find_element_by_name("work").get_attribute("value")
+        email = wd.find_element_by_name("email").get_attribute("value")
+        email2 = wd.find_element_by_name("email2").get_attribute("value")
+        email3 = wd.find_element_by_name("email3").get_attribute("value")
+
+        return Contact(
+            firstname=firstname,
+            lastname=lastname,
+            address = address,
+            id=id,
+            homephone=homephone,
+            mobilephone=mobilephone,
+            workphone=workphone,
+            email = email,
+            email2 = email2,
+            email3 = email3
+        )
+
+    def get_contact_from_view_page(self, index):
+        wd = self.app.wd
+        self.open_contact_view_by_index(index)
+        # Получаем весь текст со страницы просмотра
+        text = wd.find_element_by_id("content").text
+        homephone = re.search("H: (.*)", text).group(1)
+        mobilephone = re.search("M: (.*)", text).group(1)
+        workphone = re.search("W: (.*)", text).group(1)
+        # Формируем all_phones_from_view_page
+        phones_list = []
+        if homephone:
+            phones_list.append(f"H: {homephone}")
+        if mobilephone:
+            phones_list.append(f"M: {mobilephone}")
+        if workphone:
+            phones_list.append(f"W: {workphone}")
+        all_phones_from_view_page = "\n".join(phones_list)
+
+        return Contact(
+            homephone=homephone,
+            mobilephone=mobilephone,
+            workphone=workphone,
+            all_phones_from_view_page=all_phones_from_view_page
+        )
 
 
 
