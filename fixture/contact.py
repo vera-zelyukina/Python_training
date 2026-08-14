@@ -21,7 +21,7 @@ class ContactHelper:
         wd = self.app.wd
         self.open_add_contact_page()
         self.fill_form(contact)
-        # submit group creation
+        # submit contact creation
         wd.find_element_by_xpath("/html/body/div/div[4]/form/input[19]").click()
         self.return_to_home_page()
         self.contact_cache = None
@@ -141,10 +141,10 @@ class ContactHelper:
                 lastname = cells[1].text
                 firstname = cells[2].text
                 address = cells[3].text
-                all_emails = [
+                all_emails = "".join([
                     link.text.strip()
                     for link in cells[4].find_elements_by_tag_name("a")
-                ]
+                ])
                 self.contact_cache.append(Contact(
                     firstname=firstname,
                     lastname=lastname,

@@ -29,4 +29,4 @@ def merge_emails_like_on_home_page(contact):
     emails = [contact.email, contact.email2, contact.email3]
     # Убираем пустые значения и пробелы по краям
     cleaned = [em.strip() for em in emails if em != ""]
-    return cleaned
+    return "".join(cleaned)
